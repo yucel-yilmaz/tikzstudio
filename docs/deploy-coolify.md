@@ -20,6 +20,8 @@ Coolify (Hostinger VPS) — docker-compose.coolify.yml
 
 Uygulama her derleme için sunucunun Docker'ı üzerinden kısa ömürlü, **ağsız ve salt okunur** bir derleme konteyneri başlatır. Bu yüzden `/var/run/docker.sock` uygulama konteynerine bağlanır (güvenlik notlarına bakın).
 
+Derleme çalışma dizini (`/var/lib/tikzstudio/work`) hem sunucuda hem uygulama konteynerinde aynı yolda olmalıdır. Sunucunun geçici dosya temizliğinden etkilenmemesi için bu bağlantıyı `/tmp` altına koymayın. Başarılı derleme çıktıları ayrı volume'da saklanır.
+
 ## 1. Önkoşullar
 
 - **Sunucu:** Coolify kurulu bir Hostinger **KVM VPS**. Önerilen kaynaklar: en az 2 vCPU, 4 GB RAM ve 25 GB boş disk (derleyici imajı yaklaşık 1,5 GB).
@@ -99,6 +101,7 @@ Secret'lar tanımlı değilse iş akışı dağıtım adımını atlar; o zaman 
 | Belirti | Olası neden ve çözüm |
 | --- | --- |
 | Derleme hemen "Unable to find image" ile başarısız | Derleyici imajı çekilemiyor. Paketin public olduğunu ya da sunucuda `docker login ghcr.io` yapıldığını kontrol edin, sonra **Redeploy**. |
+| `mkdtemp` ile `ENOENT` (eski `/tmp/tikzstudio-work` bağlantısı) | Güncel Compose dosyasıyla dağıtın ve `app` konteynerini yeniden oluşturun. Geçici çalışma dizinini veya veritabanı volume'larını taşımak gerekmez. |
 | Girişte "Invalid origin" / giriş olmuyor | Alan adı değişti ama dağıtım yenilenmedi. Yeniden dağıtın ve tarayıcıda aynı alan adını kullandığınızdan emin olun. |
 | Şifre sıfırlama e-postası gelmiyor | `SMTP_*` değerlerini ve sağlayıcınızın gönderici alan adı doğrulamasını (SPF/DKIM) kontrol edin. Hata ayrıntısı `app` günlüğündedir. |
 | `app` sağlıksız (unhealthy) | `app` günlüğüne bakın. Çoğunlukla veritabanı henüz hazır değildir ya da `SERVICE_PASSWORD_POSTGRES` değiştirilmiştir. |

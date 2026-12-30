@@ -28,7 +28,9 @@ services:
       DOCKER_COMPILER_IMAGE: ${COMPILER_IMAGE:-ghcr.io/yucel-yilmaz/tikzstudio-compiler:latest}
       # Bind-mount paths are resolved by the host Docker daemon, so the compile
       # scratch directory must exist at the same path on the host and here.
-      COMPILE_WORK_DIR: /tmp/tikzstudio-work
+      # Keep the host directory outside /tmp: host cleanup can unlink the
+      # source of a running bind mount and prevent new jobs from starting.
+      COMPILE_WORK_DIR: /var/lib/tikzstudio/work
       COMPILE_STORAGE_DIR: /app/.data/compile-artifacts
       TEMPLATE_PREVIEW_DIR: /app/.data/template-previews
       COMPILE_TIMEOUT_SECONDS: ${COMPILE_TIMEOUT_SECONDS:-15}
@@ -50,7 +52,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - /tmp/tikzstudio-work:/tmp/tikzstudio-work
+      - /var/lib/tikzstudio/work:/var/lib/tikzstudio/work
       - compile-artifacts:/app/.data/compile-artifacts
       - template-previews:/app/.data/template-previews
     healthcheck:
